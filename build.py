@@ -2,9 +2,10 @@
 
 Run:  python build.py
 Each Posts/YYMMDD/ folder holds description.md, img.png and (optionally) img.gif.
-The script writes the finished site into docs/ (index.html, posts/, about/, search/,
-assets/posts.json). Point GitHub Pages at the docs/ folder on the main branch.
-Never edit files in docs/ by hand; they are overwritten on every build.
+The script writes the finished site into _site/ (index.html, posts/, about/, search/,
+assets/posts.json). On every push to main, the GitHub Actions workflow in
+.github/workflows/pages.yml runs this script and deploys _site/ to GitHub Pages.
+_site/ is not committed; it is rebuilt from scratch every time.
 """
 import html
 import json
@@ -15,13 +16,11 @@ from datetime import datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 POSTS_DIR = os.path.join(ROOT, 'Posts')
-OUT = os.path.join(ROOT, 'docs')
-STATIC = os.path.join(ROOT, 'site')  # style.css, site.js -> docs/assets/
+OUT = os.path.join(ROOT, '_site')
+STATIC = os.path.join(ROOT, 'site')  # style.css, site.js, images -> _site/assets/
 SITE_NAME = 'Brianna Grimm'
-# Set to 'www.briannagrimm.com' once DNS points at GitHub Pages; the build writes docs/CNAME.
-CUSTOM_DOMAIN = ''
 
-# Site images live in site/ and are copied to docs/assets/ on every build.
+# Site images live in site/ and are copied to _site/assets/ on every build.
 HERO_BG = 'hero-bg.jpg'
 AVATAR = 'avatar.jpg'
 PORTRAIT = 'portrait.jpg'
@@ -314,14 +313,12 @@ def main():
         if n:
             p['slug'] = f'{p["slug"]}-{n + 1}'
 
-    # docs/ is generated output only; Posts/ (the source) lives outside it.
+    # _site/ is generated output only; Posts/ (the source) lives outside it.
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, 'assets'))
     for name in os.listdir(STATIC):
         shutil.copy2(os.path.join(STATIC, name), os.path.join(OUT, 'assets', name))
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
-    if CUSTOM_DOMAIN:
-        write('CNAME', CUSTOM_DOMAIN + '\n')
     home()
     posts_list(posts)
     for p in posts:
