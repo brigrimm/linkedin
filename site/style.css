@@ -185,7 +185,8 @@ main.gray { background: var(--gray); }
 main.gray { padding: 40px 0; }
 .box { background: #fff; margin: 0 auto 40px; }
 .about-hero { width: 1105px; max-width: calc(100% - 40px); min-height: 426px; display: flex; }
-.portrait { width: 364px; flex: none; background: #ddd center / cover no-repeat; }
+/* The photo always keeps its own proportions (728 x 852); it is never cropped or stretched. */
+.portrait { width: 364px; height: auto; aspect-ratio: 728 / 852; flex: none; align-self: flex-start; }
 .about-intro { padding: 66px 70px 40px 58px; }
 .about-intro h1 { font-family: var(--raleway); font-weight: 700; font-size: 56px; color: #000; margin: 0 0 28px; }
 .about-intro p { font-size: 16px; line-height: 1.8; margin: 0 0 56px; max-width: 522px; }
@@ -232,7 +233,9 @@ mark { background: #555; color: #fff; }
   .posts-hero-img { left: 0; width: 70%; }
   .posts-hero-text { left: 35%; right: 0; padding-left: 40px; }
   .about-hero { flex-direction: column; }
-  .portrait { width: 100%; height: 420px; background-position: center 20%; }
+  .about-hero { align-items: center; padding-top: 30px; }
+  .portrait { width: 100%; max-width: 364px; align-self: center; }
+  .about-intro { align-self: stretch; }
   .wide, .wider, .contact, .search-page { padding-left: 40px; padding-right: 40px; }
 }
 @media (max-width: 760px) {

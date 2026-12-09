@@ -274,7 +274,7 @@ def about():
         ('May 2021 - January 2023', 'MASS Design Group', '🤝 <strong>Consultant.</strong> Streamlined their architectural and structural workflows and guided the digital data transition from BIM 360 to Autodesk Construction Cloud.'),
     ])
     body = f'''<section class="box about-hero">
-  <div class="portrait" style="background-image:url('../assets/{PORTRAIT}')" role="img" aria-label="{SITE_NAME}"></div>
+  <img class="portrait" src="../assets/{PORTRAIT}" alt="{SITE_NAME}" width="728" height="852">
   <div class="about-intro">
     <h1>Hello.</h1>
     <p>👋 I am a Licensed Architect and Technical Solutions Executive at Autodesk. I have a passion for the built environment, technology, and helping those around me <strong>thrive</strong>!</p>
