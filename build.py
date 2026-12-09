@@ -116,7 +116,7 @@ def page(title, body, depth, active='', main_class=''):
     nav = ''.join(
         f'<li><a href="{r}{href}"{" class=\"active\"" if key == active else ""}>{label}</a></li>'
         for key, href, label in (('home', '', 'HOME'), ('posts', 'posts/', 'POSTS'), ('about', 'about/', 'ABOUT')))
-    year = datetime.now().year
+    year = datetime.now().year  # build year; GitHub Actions rebuilds on every push and each January 1
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -126,6 +126,9 @@ def page(title, body, depth, active='', main_class=''):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&family=Jost:wght@400&family=Nunito+Sans:wght@300;400;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
+<link rel="icon" href="{r}assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="{r}assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{r}assets/style.css">
 </head>
 <body data-root="{r}">
@@ -159,8 +162,37 @@ def page(title, body, depth, active='', main_class=''):
 '''
 
 
+# ---------- Emoji ----------
+# Every emoji in page text is wrapped in <span class="emoji">, which CSS keeps upright,
+# so emoji never pick up a slant from italic text around them.
+_PIC = ('‼⁉ℹ↔-↙↩↪⌚⌛⌨⏏⏩-⏺'
+        'Ⓜ▪▫▶◀◻-◾☀-➿⤴⤵⬅-⬇'
+        '⬛⬜⭐⭕〰〽㊗㊙\U0001F000-\U0001FAFF')
+_ONE = rf'(?:[{_PIC}]️?|[©®™]️)[\U0001F3FB-\U0001F3FF]?'
+EMOJI = re.compile(rf'(?:[0-9#*]️?⃣|[\U0001F1E6-\U0001F1FF]{{2}}|{_ONE}(?:‍{_ONE})*)+')
+_SKIP = ('title', 'script', 'style')
+
+
+def wrap_emoji(doc):
+    """Wrap emoji found in text (not in tags, attributes, <title> or <script>)."""
+    out, skip = [], None
+    for part in re.split(r'(<[^>]*>)', doc):
+        if part.startswith('<'):
+            m = re.match(r'<(/?)(\w+)', part)
+            if m and m.group(2).lower() in _SKIP:
+                skip = None if m.group(1) else m.group(2).lower()
+            out.append(part)
+        elif skip:
+            out.append(part)
+        else:
+            out.append(EMOJI.sub(lambda e: f'<span class="emoji">{e.group(0)}</span>', part))
+    return ''.join(out)
+
+
 def write(rel, content):
     path = os.path.join(OUT, rel)
+    if rel.endswith('.html'):
+        content = wrap_emoji(content)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
@@ -169,9 +201,10 @@ def write(rel, content):
 # ---------- Pages ----------
 
 def home():
-    body = f'''<section class="home-hero" style="background-image:url('assets/{HERO_BG}')">
+    body = f'''<section class="home-hero">
+  <div class="home-bg" style="background-image:url('assets/{HERO_BG}')" aria-hidden="true"></div>
   <div class="home-card">
-    <img class="avatar" src="assets/{AVATAR}" alt="{SITE_NAME}" width="106" height="100">
+    <span class="avatar-ring"><img class="avatar" src="assets/{AVATAR}" alt="{SITE_NAME}" width="106" height="100"></span>
     <h1>Welcome.</h1>
     <p class="tagline">Did something I say catch your attention 👀</p>
     <a class="btn" href="posts/">Dig Deeper</a>

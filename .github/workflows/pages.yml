@@ -3,6 +3,9 @@ name: Build and deploy site
 on:
   push:
     branches: [main]
+  # Rebuild on January 1 so the footer's copyright year rolls over even without a push.
+  schedule:
+    - cron: '5 0 1 1 *'
   workflow_dispatch:
 
 permissions:

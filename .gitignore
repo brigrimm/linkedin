@@ -1,2 +1,21 @@
+# Built site (GitHub Actions builds it on every push)
 _site/
+
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Claude Code local settings (personal, may hold secrets)
+.claude/settings.local.json
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

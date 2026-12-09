@@ -1,3 +1,18 @@
+// Home page: the background drifts at a fraction of the scroll speed (parallax).
+(function () {
+  const bg = document.querySelector('.home-bg');
+  if (!bg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let ticking = false;
+  const update = () => {
+    bg.style.transform = `translate3d(0, ${Math.round(window.scrollY * 0.35)}px, 0)`;
+    ticking = false;
+  };
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+})();
+
 // Site search: dropdown under the header box, plus the full results page.
 (function () {
   const root = document.body.dataset.root || '';
